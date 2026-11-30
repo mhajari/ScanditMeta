@@ -1,16 +1,35 @@
+using System.Collections;
+using System.Collections.Generic;
+using ScanditMeta.Audio;
 using ScanditMeta.Config;
 using ScanditMeta.Core;
+using ScanditMeta.Core.Session;
+using ScanditMeta.Feedback;
+using ScanditMeta.Platform;
+using ScanditMeta.Scanning;
+using ScanditMeta.Voice;
 using UnityEngine;
 
 namespace ScanditMeta.App
 {
     /// <summary>
     /// Starts the app in whatever scene is loaded, so the scene only needs the Meta camera rig and passthrough.
+    /// Composition root: microphone → voice inputs → <see cref="VoiceSession"/> → recorder, scanner, feedback.
     /// Nothing here needs a controller or a hand: the app is driven by voice (see docs/voice-commands.md).
     /// </summary>
     public sealed class ScanditMetaBootstrap : MonoBehaviour
     {
+        private readonly List<IVoiceInput> _inputs = new List<IVoiceInput>();
+        private MicrophoneFrameSource _microphone;
+        private SessionRecorder _recorder;
+        private ITextToSpeech _speech;
+        private StatusPanel _panel;
+
         public static ScanditMetaBootstrap Instance { get; private set; }
+
+        public VoiceSession Session { get; private set; }
+        public SimulatedVoiceInput Simulator { get; private set; }
+        public NoBarcodeScanner Scanner { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void CreateOnStartup()
@@ -25,17 +44,95 @@ namespace ScanditMeta.App
             Instance = go.AddComponent<ScanditMetaBootstrap>();
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
-            var status = LicenseKey.Validate(Secrets.ScanditLicenseKey);
-            var message = LicenseKey.Describe(status);
-            if (status == LicenseKeyStatus.Ok)
+            var licenseStatus = LicenseKey.Validate(Secrets.ScanditLicenseKey);
+            Log(LicenseKey.Describe(licenseStatus), licenseStatus != LicenseKeyStatus.Ok);
+
+            _panel = StatusPanel.Create();
+            var cues = gameObject.AddComponent<CuePlayer>();
+            _speech = new AndroidTextToSpeech();
+            _recorder = new SessionRecorder();
+            Scanner = new NoBarcodeScanner();
+
+            _inputs.AddRange(VoiceInputRegistry.CreateAll());
+#if UNITY_EDITOR
+            Simulator = new SimulatedVoiceInput();
+            _inputs.Add(Simulator);
+#endif
+
+            var effects = new SessionEffects(_recorder, Scanner, _speech, cues, _panel, _inputs);
+            Session = new VoiceSession(effects);
+            effects.Session = Session;
+            Session.StateChanged += _panel.ShowState;
+            Scanner.BarcodeScanned += (data, symbology) => Session.OnBarcodeScanned(data);
+
+            foreach (var input in _inputs)
             {
-                Debug.Log("[ScanditMeta] " + message);
+                input.WakeWordDetected += Session.OnWakeWord;
+                input.CommandRecognized += Session.OnCommand;
+                input.NotUnderstood += Session.OnNotUnderstood;
+            }
+
+            yield return MicrophonePermission.WaitUntilGranted(() =>
+                effects.Say("Microphone access is needed. Grant it once from your computer, see the setup guide."));
+
+            _microphone = gameObject.AddComponent<MicrophoneFrameSource>();
+            if (_microphone.Begin())
+            {
+                _microphone.FrameReady += _recorder.OnFrame;
             }
             else
             {
+                Log(_microphone.Status, true);
+            }
+
+            foreach (var input in _inputs)
+            {
+                input.Begin(_microphone);
+            }
+
+            // Voice engines may load models asynchronously; give them a moment before reporting.
+            yield return new WaitForSeconds(1.5f);
+            var anyListening = false;
+            foreach (var input in _inputs)
+            {
+                Log(input.Name + ": " + input.Status, !input.IsListening);
+                anyListening |= input.IsListening;
+            }
+
+            Log(_speech.Status, !_speech.IsReady);
+            Log(Scanner.Status, false);
+
+            Session.Announce(anyListening
+                ? VoicePrompts.Ready
+                : "Voice engine is not set up. See docs/voice-commands.md.");
+        }
+
+        private void Update()
+        {
+            Session?.Tick(Time.deltaTime);
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var input in _inputs)
+            {
+                input.Dispose();
+            }
+
+            _speech?.Shutdown();
+        }
+
+        private static void Log(string message, bool warning)
+        {
+            if (warning)
+            {
                 Debug.LogWarning("[ScanditMeta] " + message);
+            }
+            else
+            {
+                Debug.Log("[ScanditMeta] " + message);
             }
         }
     }
