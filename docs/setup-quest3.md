@@ -49,4 +49,4 @@ In Unity: **ScanditMeta > Download Whisper Model** (once). Speech is then recogn
 - **"No Scandit license key"**: the file must be named exactly `scandit-license.txt`, in the folder above.
 - **"Scandit scanner needs camera access"**: run the two camera `adb shell pm grant` lines above, then restart the app.
 - **No codes are scanned**: `adb logcat -s ScanditBridge` should show `Camera state: ON`, `Frames received` and `License/context status: ... valid=true`. If the license is invalid, check that its app id is `com.mohsen.scanditmeta`. Codes are read best from 30 to 60 cm.
-- **App closes right after it starts**: the headset may be on Quest Link, which takes over the display. Leave Link and start the app again.
+- **App closes right after it starts, or doesn't start**: Quest Link (from the Meta Quest Link app on the PC) takes over the headset, and an open system dialog such as the cast/record picker blocks app launches. Disconnect Link in the headset's Quick Settings (or quit the PC app), close the dialog, and start the app again. Keep the USB cable connected for `adb`.
