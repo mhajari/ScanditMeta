@@ -13,6 +13,8 @@ You wear the headset, look at a shelf and talk. No controllers, no hand gestures
 
 Full list and setup: [docs/voice-commands.md](docs/voice-commands.md).
 
+While a session records, **Scandit MatrixScan** reads every barcode in view through the headset's passthrough camera, and each code is added once.
+
 > Status: early. See the [roadmap issue #1](https://github.com/mhajari/ScanditMeta/issues/1) for what works today and what's next.
 
 ## Why
@@ -20,12 +22,13 @@ Scandit's customers scan with phones and dedicated devices. In warehouses, retai
 
 ## Repository layout
 ```
-ScanditMeta/                      Unity 6 project (open this folder in Unity Hub)
+ScanditMeta/                      Unity 6000.4 project, set up for Quest 3 (open this folder in Unity Hub)
   Assets/ScanditMeta/
     Scripts/Core/                 Plain C#, no UnityEngine: logic that CI tests
-    Scripts/Runtime/              Unity code: bootstrap, microphone, voice, recorder, feedback
+    Scripts/Runtime/              Unity code: bootstrap, microphone, voice, recorder, scanner, feedback
+    Plugins/Android/              Scandit bridge (Java): MatrixScan on the passthrough camera
     Integrations/Picovoice/       Wake word + command engine adapter (needs the Picovoice package)
-    Editor/                       Voice Simulator window (type what you'd say)
+    Editor/                       Voice Simulator window, Android build step that adds the Scandit SDK
     Resources/ScanditMetaSecrets/ Your keys (git-ignored), see README inside
     Tests/EditMode/               NUnit tests (run in Unity and in CI)
   Assets/StreamingAssets/Picovoice/  Your trained "Hey Scandit" + command models
@@ -35,9 +38,9 @@ docs/                             Setup, architecture, git workflow
 ```
 
 ## Getting started
-1. Follow **[docs/setup-quest3.md](docs/setup-quest3.md)**: Unity 6, Meta XR SDK, Quest developer mode, Scandit license key.
-2. Follow **[docs/voice-commands.md](docs/voice-commands.md)**: Picovoice key, train "Hey Scandit" and the commands, grant the microphone.
-3. Open `ScanditMeta/` in Unity Hub, build and run on the Quest 3, say "Hey Scandit".
+1. Follow **[docs/setup-quest3.md](docs/setup-quest3.md)**: Unity 6000.4, Quest developer mode, Scandit license key, camera and microphone access.
+2. Follow **[docs/voice-commands.md](docs/voice-commands.md)**: Picovoice key, train "Hey Scandit" and the commands.
+3. Open `ScanditMeta/` in Unity Hub, build and run on the Quest 3, say "Hey Scandit" and look at some barcodes.
 
 Run the logic tests without Unity:
 ```

@@ -6,6 +6,7 @@ ScanditMeta/[Bb]uild/
 ScanditMeta/[Bb]uilds/
 ScanditMeta/[Ll]ogs/
 ScanditMeta/[Uu]ser[Ss]ettings/
+ScanditMeta/.utmp/
 ScanditMeta/[Mm]emoryCaptures/
 ScanditMeta/[Rr]ecordings/
 ScanditMeta/*.csproj
@@ -50,3 +51,7 @@ ScanditMeta/Assets/StreamingAssets/Picovoice/*.ppn
 ScanditMeta/Assets/StreamingAssets/Picovoice/*.rhn
 ScanditMeta/Assets/StreamingAssets/Picovoice/*.ppn.meta
 ScanditMeta/Assets/StreamingAssets/Picovoice/*.rhn.meta
+
+# ---- Generated during builds, removed afterwards ----
+ScanditMeta/Assets/Resources/PerformanceTestRun*.json*
+ScanditMeta/Assets/StreamingAssets/RuntimeActionBindings.json*

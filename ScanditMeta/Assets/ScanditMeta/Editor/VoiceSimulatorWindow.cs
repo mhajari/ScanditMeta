@@ -1,4 +1,5 @@
 using ScanditMeta.App;
+using ScanditMeta.Scanning;
 using UnityEditor;
 using UnityEngine;
 
@@ -60,9 +61,9 @@ namespace ScanditMeta.EditorTools
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Pretend the camera saw a barcode", EditorStyles.boldLabel);
             _barcode = EditorGUILayout.TextField(_barcode);
-            if (GUILayout.Button("Scan"))
+            if (GUILayout.Button("Scan") && app.Scanner is NoBarcodeScanner simulated)
             {
-                app.Scanner.Simulate(_barcode);
+                simulated.Simulate(_barcode);
             }
         }
     }

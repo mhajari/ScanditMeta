@@ -29,7 +29,8 @@ namespace ScanditMeta.App
 
         public VoiceSession Session { get; private set; }
         public SimulatedVoiceInput Simulator { get; private set; }
-        public NoBarcodeScanner Scanner { get; private set; }
+        /// <summary>Scandit on the headset; <see cref="NoBarcodeScanner"/> (simulated scans) in the editor.</summary>
+        public IBarcodeScanner Scanner { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void CreateOnStartup()
@@ -53,7 +54,13 @@ namespace ScanditMeta.App
             var cues = gameObject.AddComponent<CuePlayer>();
             _speech = new AndroidTextToSpeech();
             _recorder = new SessionRecorder();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            var scandit = gameObject.AddComponent<ScanditBarcodeScanner>();
+            scandit.Initialize(licenseStatus == LicenseKeyStatus.Ok ? Secrets.ScanditLicenseKey : null);
+            Scanner = scandit;
+#else
             Scanner = new NoBarcodeScanner();
+#endif
 
             _inputs.AddRange(VoiceInputRegistry.CreateAll());
 #if UNITY_EDITOR
