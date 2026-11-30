@@ -6,6 +6,7 @@ ScanditMeta/[Bb]uild/
 ScanditMeta/[Bb]uilds/
 ScanditMeta/[Ll]ogs/
 ScanditMeta/[Uu]ser[Ss]ettings/
+ScanditMeta/.utmp/
 ScanditMeta/[Mm]emoryCaptures/
 ScanditMeta/[Rr]ecordings/
 ScanditMeta/*.csproj
