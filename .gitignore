@@ -1,0 +1,46 @@
+# ---- Unity generated ----
+ScanditMeta/[Ll]ibrary/
+ScanditMeta/[Tt]emp/
+ScanditMeta/[Oo]bj/
+ScanditMeta/[Bb]uild/
+ScanditMeta/[Bb]uilds/
+ScanditMeta/[Ll]ogs/
+ScanditMeta/[Uu]ser[Ss]ettings/
+ScanditMeta/[Mm]emoryCaptures/
+ScanditMeta/[Rr]ecordings/
+ScanditMeta/*.csproj
+ScanditMeta/*.sln
+ScanditMeta/*.slnx
+ScanditMeta/*.user
+ScanditMeta/*.pidb
+ScanditMeta/*.booproj
+ScanditMeta/*.svd
+ScanditMeta/*.pdb
+ScanditMeta/*.mdb
+ScanditMeta/*.opendb
+ScanditMeta/*.VC.db
+ScanditMeta/.vs/
+ScanditMeta/.vscode/
+ScanditMeta/.idea/
+ScanditMeta/.gradle/
+ScanditMeta/sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+crashlytics-build.properties
+
+# ---- Secrets: never commit keys ----
+# Keys live next to their README in this folder and are loaded at runtime.
+ScanditMeta/Assets/ScanditMeta/Resources/ScanditMetaSecrets/*
+!ScanditMeta/Assets/ScanditMeta/Resources/ScanditMetaSecrets/README.md
+!ScanditMeta/Assets/ScanditMeta/Resources/ScanditMetaSecrets/README.md.meta
+.env
+
+# ---- .NET test project (CI) ----
+tests/**/bin/
+tests/**/obj/
+tests/**/TestResults/
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
