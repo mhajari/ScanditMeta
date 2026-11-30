@@ -33,31 +33,24 @@ namespace ScanditMeta.Voice
         /// <summary>Treat <paramref name="phrase"/> as if it had been spoken.</summary>
         public void Say(string phrase)
         {
-            var match = PhraseMatcher.Match(phrase);
             Debug.Log("[ScanditMeta] Simulated speech: \"" + phrase + "\"");
-
-            if (match.HasWakeWord)
-            {
-                WakeWordDetected?.Invoke();
-                if (match.Command.HasValue)
-                {
-                    CommandRecognized?.Invoke(match.Command.Value);
-                }
-
-                return;
-            }
-
-            if (!_open)
+            var meaning = UtteranceInterpreter.Interpret(phrase, _open);
+            if (meaning.IsIgnored)
             {
                 Debug.Log("[ScanditMeta] Ignored: no \"Hey Scandit\" and not waiting for an answer.");
                 return;
             }
 
-            if (match.Command.HasValue)
+            if (meaning.WakeWord)
             {
-                CommandRecognized?.Invoke(match.Command.Value);
+                WakeWordDetected?.Invoke();
             }
-            else
+
+            if (meaning.Command.HasValue)
+            {
+                CommandRecognized?.Invoke(meaning.Command.Value);
+            }
+            else if (meaning.NotUnderstood)
             {
                 NotUnderstood?.Invoke();
             }
