@@ -15,29 +15,28 @@ namespace ScanditMeta.Integrations.Whisper
     /// the headset's CPU. <see cref="SpeechSegmenter"/> cuts the shared microphone stream into utterances;
     /// each one is transcribed and interpreted like any other transcript (<see cref="UtteranceInterpreter"/>),
     /// so "Hey Scandit", "Hey Scandit, stop", "confirm"... behave exactly as with the other engines.
-    /// The full text of every utterance is also available (<see cref="TranscriptHeard"/>) for free speech.
+    /// Full sentences after the wake word ("I need something gluten-free under 3 euros") become searches.
     /// </summary>
-    public sealed class WhisperVoiceInput : IVoiceInput
+    public sealed class WhisperVoiceInput : TranscriptVoiceInput
     {
         /// <summary>Model file under StreamingAssets (downloaded with ScanditMeta > Download Whisper Model).</summary>
         public const string ModelPath = "Whisper/ggml-base.en.bin";
 
         // Biases spelling and vocabulary towards what the app listens for.
-        private const string Prompt = "Hey Scandit. Hey Scandit, stop. Confirm. Cancel. Repeat. Help.";
+        private const string Prompt = "Hey Scandit. Hey Scandit, stop. Confirm. Cancel. Repeat. Help. Gluten-free, under 3 euros. Biscuits, crackers, chips, pasta, bread, muesli.";
 
         private readonly SpeechSegmenter _segmenter = new SpeechSegmenter();
         private GameObject _host;
         private WhisperManager _whisper;
         private MicrophoneFrameSource _microphone;
-        private bool _open;
         private bool _busy;
         private short[] _pending;
 
-        public string Name => "Whisper";
+        public override string Name => "Whisper";
 
-        public bool IsListening => _whisper != null && _whisper.IsLoaded && _microphone != null;
+        public override bool IsListening => _whisper != null && _whisper.IsLoaded && _microphone != null;
 
-        public string Status
+        public override string Status
         {
             get
             {
@@ -50,13 +49,6 @@ namespace ScanditMeta.Integrations.Whisper
             }
         }
 
-        public event Action WakeWordDetected;
-        public event Action<VoiceCommand> CommandRecognized;
-        public event Action NotUnderstood;
-
-        /// <summary>The cleaned transcript of every utterance, addressed to the app or not.</summary>
-        public event Action<string> TranscriptHeard;
-
 #if !SCANDITMETA_PICOVOICE
         // Default engine. With the SCANDITMETA_PICOVOICE define, Picovoice is used instead.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -66,7 +58,7 @@ namespace ScanditMeta.Integrations.Whisper
         }
 #endif
 
-        public void Begin(MicrophoneFrameSource microphone)
+        public override void Begin(MicrophoneFrameSource microphone)
         {
             _microphone = microphone;
 
@@ -92,11 +84,6 @@ namespace ScanditMeta.Integrations.Whisper
             {
                 _microphone.FrameReady += _segmenter.Push;
             }
-        }
-
-        public void SetOpenListening(bool open)
-        {
-            _open = open;
         }
 
         private void OnUtterance(short[] samples)
@@ -174,29 +161,11 @@ namespace ScanditMeta.Integrations.Whisper
 
         private void Handle(string transcript, double audioSeconds, double tookSeconds)
         {
-            var meaning = UtteranceInterpreter.Interpret(transcript, _open);
-            Debug.Log($"[ScanditMeta] Whisper heard \"{meaning.Text}\" ({audioSeconds:0.0} s of audio, transcribed in {tookSeconds:0.00} s)");
-            if (meaning.Text.Length > 0)
-            {
-                TranscriptHeard?.Invoke(meaning.Text);
-            }
-
-            if (meaning.WakeWord)
-            {
-                WakeWordDetected?.Invoke();
-            }
-
-            if (meaning.Command.HasValue)
-            {
-                CommandRecognized?.Invoke(meaning.Command.Value);
-            }
-            else if (meaning.NotUnderstood)
-            {
-                NotUnderstood?.Invoke();
-            }
+            Debug.Log($"[ScanditMeta] Whisper heard \"{UtteranceInterpreter.Clean(transcript)}\" ({audioSeconds:0.0} s of audio, transcribed in {tookSeconds:0.00} s)");
+            Dispatch(transcript);
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             if (_microphone != null)
             {

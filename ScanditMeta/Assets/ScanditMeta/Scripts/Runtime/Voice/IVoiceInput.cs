@@ -26,6 +26,15 @@ namespace ScanditMeta.Voice
         /// <summary>Speech was heard where a command was expected, but it matched none.</summary>
         event Action NotUnderstood;
 
+        /// <summary>The text of every utterance (speech-to-text engines only), for the panel.</summary>
+        event Action<string> TranscriptHeard;
+
+        /// <summary>"Hey Scandit, I need something gluten-free under 3 euros" (speech-to-text engines only).</summary>
+        event Action<Core.Shopping.ShoppingRequest> SearchRequested;
+
+        /// <summary>"Hey Scandit, clear".</summary>
+        event Action SearchCleared;
+
         /// <summary>Called once with the shared microphone. Inputs that don't need audio can ignore it.</summary>
         void Begin(Audio.MicrophoneFrameSource microphone);
 

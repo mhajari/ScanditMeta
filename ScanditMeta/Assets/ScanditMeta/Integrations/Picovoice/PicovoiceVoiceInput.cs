@@ -45,6 +45,13 @@ namespace ScanditMeta.Integrations.Picovoice
         public event Action<VoiceCommand> CommandRecognized;
         public event Action NotUnderstood;
 
+        // Rhino maps speech to fixed commands and produces no transcript, so these never fire.
+#pragma warning disable 67
+        public event Action<string> TranscriptHeard;
+        public event Action<ScanditMeta.Core.Shopping.ShoppingRequest> SearchRequested;
+        public event Action SearchCleared;
+#pragma warning restore 67
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void RegisterWithApp()
         {

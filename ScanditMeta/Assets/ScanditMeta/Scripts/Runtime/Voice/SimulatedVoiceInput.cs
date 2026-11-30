@@ -1,5 +1,3 @@
-using System;
-using ScanditMeta.Core.Voice;
 using UnityEngine;
 
 namespace ScanditMeta.Voice
@@ -9,54 +7,24 @@ namespace ScanditMeta.Voice
     /// (Window > ScanditMeta > Voice Simulator) by typing what you would say.
     /// Not used as an input method on the headset.
     /// </summary>
-    public sealed class SimulatedVoiceInput : IVoiceInput
+    public sealed class SimulatedVoiceInput : TranscriptVoiceInput
     {
-        private bool _open;
+        public override string Name => "Simulator";
+        public override bool IsListening => true;
+        public override string Status => "Simulator ready (type phrases in Window > ScanditMeta > Voice Simulator).";
 
-        public string Name => "Simulator";
-        public bool IsListening => true;
-        public string Status => "Simulator ready (type phrases in Window > ScanditMeta > Voice Simulator).";
-
-        public event Action WakeWordDetected;
-        public event Action<VoiceCommand> CommandRecognized;
-        public event Action NotUnderstood;
-
-        public void Begin(Audio.MicrophoneFrameSource microphone)
+        public override void Begin(Audio.MicrophoneFrameSource microphone)
         {
-        }
-
-        public void SetOpenListening(bool open)
-        {
-            _open = open;
         }
 
         /// <summary>Treat <paramref name="phrase"/> as if it had been spoken.</summary>
         public void Say(string phrase)
         {
             Debug.Log("[ScanditMeta] Simulated speech: \"" + phrase + "\"");
-            var meaning = UtteranceInterpreter.Interpret(phrase, _open);
-            if (meaning.IsIgnored)
-            {
-                Debug.Log("[ScanditMeta] Ignored: no \"Hey Scandit\" and not waiting for an answer.");
-                return;
-            }
-
-            if (meaning.WakeWord)
-            {
-                WakeWordDetected?.Invoke();
-            }
-
-            if (meaning.Command.HasValue)
-            {
-                CommandRecognized?.Invoke(meaning.Command.Value);
-            }
-            else if (meaning.NotUnderstood)
-            {
-                NotUnderstood?.Invoke();
-            }
+            Dispatch(phrase);
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
     }
