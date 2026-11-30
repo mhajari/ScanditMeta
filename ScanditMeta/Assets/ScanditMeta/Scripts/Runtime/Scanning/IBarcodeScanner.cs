@@ -3,8 +3,8 @@ using System;
 namespace ScanditMeta.Scanning
 {
     /// <summary>
-    /// Turns barcodes seen by the passthrough cameras into events. The Scandit implementation
-    /// comes in the Scandit bridge milestone (see roadmap #1); until then <see cref="NoBarcodeScanner"/> is used.
+    /// Turns barcodes seen by the passthrough cameras into events: <see cref="ScanditBarcodeScanner"/> on the
+    /// Quest 3, <see cref="NoBarcodeScanner"/> (scans simulated from the Voice Simulator window) in the editor.
     /// </summary>
     public interface IBarcodeScanner
     {
@@ -19,7 +19,7 @@ namespace ScanditMeta.Scanning
 
     public sealed class NoBarcodeScanner : IBarcodeScanner
     {
-        public string Status => "Scanner not connected yet (Scandit bridge is a later milestone).";
+        public string Status => "Simulated scanner (editor): use Window > ScanditMeta > Voice Simulator to fake a scan.";
 
         public event Action<string, string> BarcodeScanned;
 
