@@ -1,0 +1,23 @@
+name: Core tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  core-tests:
+    name: Core logic (.NET, no Unity license needed)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Run unit tests
+        run: dotnet test tests/ScanditMeta.Core.Tests --logger "console;verbosity=normal"
+      - name: Core must not use UnityEngine
+        run: |
+          if grep -rn "using UnityEngine" ScanditMeta/Assets/ScanditMeta/Scripts/Core; then
+            echo "Core code must stay Unity-free so it can be tested here." && exit 1
+          fi
