@@ -1,0 +1,33 @@
+# Picovoice Rhino context for ScanditMeta voice commands.
+# Import on https://console.picovoice.ai > Rhino > New context > Import YAML, then train for Android.
+# Intent names must match VoiceIntents in Scripts/Core/Voice/VoiceCommand.cs (a unit test checks the C# side).
+# Syntax: (word) = optional, [a, b] = one of.
+context:
+  expressions:
+    startScanning:
+      - "start (scanning)"
+      - "start recording"
+      - "begin (scanning)"
+      - "scan"
+    stopScanning:
+      - "stop (scanning)"
+      - "stop recording"
+      - "(I am) done"
+      - "finish"
+      - "that is it"
+    confirm:
+      - "confirm"
+      - "[save, keep] (it)"
+      - "yes"
+    cancel:
+      - "cancel"
+      - "[discard, delete] (it)"
+      - "throw it away"
+      - "no"
+    repeat:
+      - "repeat (that)"
+      - "say (that) again"
+      - "what did you say"
+    help:
+      - "help"
+      - "what can I say"

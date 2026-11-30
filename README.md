@@ -4,6 +4,15 @@ Hands-free barcode scanning on **Meta Quest 3** with the **Scandit SDK**, built 
 
 You wear the headset, look at a shelf and talk. No controllers, no hand gestures: say **"Hey Scandit"** and the app starts recording and scanning. Everything after that is voice too.
 
+| Say | What happens |
+|---|---|
+| "Hey Scandit" | Starts recording and scanning |
+| "Hey Scandit, stop" | Stops and reads back what was captured |
+| "Confirm" / "Cancel" | Saves or discards it |
+| "Repeat" / "Hey Scandit, help" | Says the last message again / lists commands |
+
+Full list and setup: [docs/voice-commands.md](docs/voice-commands.md).
+
 > Status: early. See the [roadmap issue #1](https://github.com/mhajari/ScanditMeta/issues/1) for what works today and what's next.
 
 ## Why
@@ -14,17 +23,21 @@ Scandit's customers scan with phones and dedicated devices. In warehouses, retai
 ScanditMeta/                      Unity 6 project (open this folder in Unity Hub)
   Assets/ScanditMeta/
     Scripts/Core/                 Plain C#, no UnityEngine: logic that CI tests
-    Scripts/Runtime/              Unity code: bootstrap, microphone, voice, feedback
+    Scripts/Runtime/              Unity code: bootstrap, microphone, voice, recorder, feedback
+    Integrations/Picovoice/       Wake word + command engine adapter (needs the Picovoice package)
+    Editor/                       Voice Simulator window (type what you'd say)
     Resources/ScanditMetaSecrets/ Your keys (git-ignored), see README inside
     Tests/EditMode/               NUnit tests (run in Unity and in CI)
+  Assets/StreamingAssets/Picovoice/  Your trained "Hey Scandit" + command models
 tests/ScanditMeta.Core.Tests/     .NET project that runs the Core tests in CI
+voice/scandit-commands.yml        Rhino context: the command phrases
 docs/                             Setup, architecture, git workflow
 ```
 
 ## Getting started
 1. Follow **[docs/setup-quest3.md](docs/setup-quest3.md)**: Unity 6, Meta XR SDK, Quest developer mode, Scandit license key.
-2. Open `ScanditMeta/` in Unity Hub.
-3. Build and run on the Quest 3.
+2. Follow **[docs/voice-commands.md](docs/voice-commands.md)**: Picovoice key, train "Hey Scandit" and the commands, grant the microphone.
+3. Open `ScanditMeta/` in Unity Hub, build and run on the Quest 3, say "Hey Scandit".
 
 Run the logic tests without Unity:
 ```
@@ -33,8 +46,9 @@ dotnet test tests/ScanditMeta.Core.Tests
 
 ## Docs
 - [Quest 3 setup](docs/setup-quest3.md)
+- [Voice commands](docs/voice-commands.md)
 - [Architecture](docs/architecture.md)
 - [Git workflow](docs/git-workflow.md)
 
 ## Keys
-Never commit keys. The Scandit license key goes in `ScanditMeta/Assets/ScanditMeta/Resources/ScanditMetaSecrets/scandit-license.txt`, which git ignores.
+Never commit keys. They go in `ScanditMeta/Assets/ScanditMeta/Resources/ScanditMetaSecrets/` (git-ignored): `scandit-license.txt` and `picovoice-access-key.txt`.

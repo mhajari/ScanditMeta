@@ -21,3 +21,12 @@ jobs:
           if grep -rn "using UnityEngine" ScanditMeta/Assets/ScanditMeta/Scripts/Core; then
             echo "Core code must stay Unity-free so it can be tested here." && exit 1
           fi
+      - name: Rhino context defines every intent the app understands
+        run: |
+          missing=0
+          for intent in $(grep -oE '\{ "[a-zA-Z]+", VoiceCommand\.' ScanditMeta/Assets/ScanditMeta/Scripts/Core/Voice/VoiceCommand.cs | cut -d'"' -f2); do
+            if ! grep -qE "^    ${intent}:" voice/scandit-commands.yml; then
+              echo "voice/scandit-commands.yml is missing intent '${intent}'"; missing=1
+            fi
+          done
+          exit $missing

@@ -44,3 +44,9 @@ tests/**/TestResults/
 # ---- OS ----
 .DS_Store
 Thumbs.db
+
+# Picovoice models are tied to your Picovoice account: keep them local
+ScanditMeta/Assets/StreamingAssets/Picovoice/*.ppn
+ScanditMeta/Assets/StreamingAssets/Picovoice/*.rhn
+ScanditMeta/Assets/StreamingAssets/Picovoice/*.ppn.meta
+ScanditMeta/Assets/StreamingAssets/Picovoice/*.rhn.meta

@@ -38,12 +38,19 @@ This takes about an hour the first time. Steps marked **(headset)** need the Que
 ## 7. Scandit license key
 Create `ScanditMeta/Assets/ScanditMeta/Resources/ScanditMetaSecrets/scandit-license.txt` and paste the key on one line. Git ignores it. On start the log says `Scandit license key loaded.` or explains what's wrong.
 
-## 8. Build and run (headset)
+## 8. Voice (wake word and commands)
+Follow [voice-commands.md](voice-commands.md) > *One-time setup*: Picovoice AccessKey, train "Hey Scandit" and the commands, import the Picovoice package, add the `SCANDITMETA_PICOVOICE` define.
+
+## 9. Build and run (headset)
 1. Headset connected and awake, *Build Profiles > Run Device*: pick the Quest 3.
 2. **Build And Run**. The app opens on the headset.
-3. Read logs on the PC: `adb logcat -s Unity` (look for lines with `[ScanditMeta]`).
+3. First install only: grant the microphone from the PC so you never have to click the pop-up:
+   `adb shell pm grant com.mohsen.scanditmeta android.permission.RECORD_AUDIO`
+4. The app says (and shows) *"Ready. Say Hey Scandit to start."*
+5. Read logs on the PC: `adb logcat -s Unity` (look for lines with `[ScanditMeta]`).
 
 ## Troubleshooting
 - **Headset not listed by `adb devices`**: try another cable (must carry data), re-accept USB debugging inside the headset.
 - **Black screen instead of passthrough**: run Project Setup Tool again, and check the Passthrough building block is in the scene.
+- **Nothing happens when you say "Hey Scandit"**: check the log for `Picovoice:`; it names the missing key, model file or define.
 - **"No Scandit license key"**: the file must be named exactly `scandit-license.txt`, in the folder above.
