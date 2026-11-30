@@ -1,0 +1,19 @@
+{
+    "name": "ScanditMeta.Whisper",
+    "rootNamespace": "ScanditMeta.Integrations.Whisper",
+    "references": [
+        "ScanditMeta.Core",
+        "ScanditMeta.Runtime",
+        "com.whisper.unity",
+        "Oculus.VR"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
