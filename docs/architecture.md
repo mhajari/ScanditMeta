@@ -23,10 +23,28 @@
 | `PicovoiceVoiceInput` | Integrations/Picovoice | Porcupine wake word + Rhino commands, offline |
 | `SimulatedVoiceInput` + Voice Simulator window | Runtime/Voice, Editor | Type phrases instead of speaking (editor only) |
 | `AndroidTextToSpeech`, `CuePlayer`, `StatusPanel` | Runtime/Feedback | Speech, tones, head-following text |
-| `IBarcodeScanner`, `NoBarcodeScanner` | Runtime/Scanning | Placeholder until the Scandit bridge |
+| `IBarcodeScanner` | Runtime/Scanning | What the session needs from a scanner: start, stop, one event per code |
+| `ScanditBarcodeScanner` | Runtime/Scanning | Scandit MatrixScan on the passthrough camera (headset only) |
+| `ScanditBridge.java` | Plugins/Android | Runs Scandit's Android SDK; sends tracked barcodes and camera calibration to Unity |
+| `TrackedCodes` | Core/Scanning | Turns "every code in view, every frame" into "each code once per session" |
+| `NoBarcodeScanner` | Runtime/Scanning | Editor stand-in; the Voice Simulator window fakes scans through it |
+| `ScanditAndroidBuild` | Editor | Adds the Scandit SDK (Maven) and camera permissions to the generated Android project |
 | `SessionEffects` | Runtime/App | Carries out what `VoiceSession` decides |
 
 Why `PicovoiceVoiceInput` is outside the Runtime assembly: the Picovoice Unity package has no assembly definition, so code that uses it must compile in `Assembly-CSharp`. It registers itself with `VoiceInputRegistry` before the first scene loads, and the Runtime never references it directly.
+
+## Scanning with Scandit
+Scandit has no Unity SDK, so the app uses its **Android SDK** through a small Java plugin.
+
+```
+ Quest 3 passthrough camera 50 (left, 1280×1280, ~30 fps)
+   └─► Scandit Camera (WORLD_FACING) ─► MatrixScan / BarcodeBatch ─► ScanditBridge.java
+          ─► JSON per frame (codes, corners, capture time) ─► ScanditBarcodeScanner (main thread)
+          ─► TrackedCodes: new codes only ─► BarcodeScanned ─► VoiceSession
+```
+- Scandit opens the passthrough camera itself through Android's camera API; Meta's Passthrough Camera API is not needed. Tested on a Quest 3: 14 different EAN-13 codes on one shelf tracked, 13 within a second.
+- The camera runs only while a session is recording, and is released when the app is paused (Scandit is not lifecycle-aware).
+- Each frame also carries the barcode corners and capture time, and the bridge reports the camera's intrinsics and lens pose. Nothing uses them yet; they are what places feedback on the shelf in the spatial feedback milestone.
 
 ## Planned shape
 ```
