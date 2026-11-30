@@ -55,3 +55,6 @@ ScanditMeta/Assets/StreamingAssets/Picovoice/*.rhn.meta
 # ---- Generated during builds, removed afterwards ----
 ScanditMeta/Assets/Resources/PerformanceTestRun*.json*
 ScanditMeta/Assets/StreamingAssets/RuntimeActionBindings.json*
+
+# ---- Whisper speech model: downloaded with ScanditMeta > Download Whisper Model, too big for git ----
+ScanditMeta/Assets/StreamingAssets/Whisper/*.bin*

@@ -99,8 +99,16 @@ namespace ScanditMeta.App
                 input.Begin(_microphone);
             }
 
-            // Voice engines may load models asynchronously; give them a moment before reporting.
-            yield return new WaitForSeconds(1.5f);
+            // Voice engines load models asynchronously (Whisper's takes several seconds on the headset):
+            // wait while any engine still reports "Loading...", up to 30 s, before saying whether voice works.
+            var waited = 0f;
+            do
+            {
+                yield return new WaitForSeconds(0.5f);
+                waited += 0.5f;
+            }
+            while (waited < 30f && _inputs.Exists(i => !i.IsListening && i.Status.StartsWith("Loading")));
+
             var anyListening = false;
             foreach (var input in _inputs)
             {

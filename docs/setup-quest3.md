@@ -28,7 +28,7 @@ Create `ScanditMeta/Assets/ScanditMeta/Resources/ScanditMetaSecrets/scandit-lice
 The Scandit Android SDK itself is not in the repo: the build downloads it from Maven Central (`com.scandit.datacapture:core` and `:barcode`, see `Editor/ScanditAndroidBuild.cs`).
 
 ## 5. Voice (wake word and commands)
-Follow [voice-commands.md](voice-commands.md) > *One-time setup*: Picovoice AccessKey, train "Hey Scandit" and the commands, import the Picovoice package, add the `SCANDITMETA_PICOVOICE` define.
+In Unity: **ScanditMeta > Download Whisper Model** (once). Speech is then recognised on the headset with Whisper; no account is needed. Details, and the optional Picovoice engine: [voice-commands.md](voice-commands.md).
 
 ## 6. Build and run (headset)
 1. Headset connected and awake, *File > Build Profiles > Android > Run Device*: pick the Quest 3.
@@ -45,8 +45,8 @@ Follow [voice-commands.md](voice-commands.md) > *One-time setup*: Picovoice Acce
 ## Troubleshooting
 - **Headset not listed by `adb devices`**: try another cable (must carry data), re-accept USB debugging inside the headset.
 - **Black screen instead of passthrough**: run the Project Setup Tool, and check the `Main` scene still has the camera rig with its passthrough layer.
-- **Nothing happens when you say "Hey Scandit"**: check the log for `Picovoice:`; it names the missing key, model file or define.
+- **Nothing happens when you say "Hey Scandit"**: check the log for `Whisper:` (model missing?) and for `Whisper heard "..."` lines, which show what it understood. With the optional Picovoice engine, look for `Picovoice:`.
 - **"No Scandit license key"**: the file must be named exactly `scandit-license.txt`, in the folder above.
 - **"Scandit scanner needs camera access"**: run the two camera `adb shell pm grant` lines above, then restart the app.
 - **No codes are scanned**: `adb logcat -s ScanditBridge` should show `Camera state: ON`, `Frames received` and `License/context status: ... valid=true`. If the license is invalid, check that its app id is `com.mohsen.scanditmeta`. Codes are read best from 30 to 60 cm.
-- **App closes right after it starts**: the headset may be on Quest Link, which takes over the display. Leave Link and start the app again.
+- **App closes right after it starts, or doesn't start**: Quest Link (from the Meta Quest Link app on the PC) takes over the headset, and an open system dialog such as the cast/record picker blocks app launches. Disconnect Link in the headset's Quick Settings (or quit the PC app), close the dialog, and start the app again. Keep the USB cable connected for `adb`.

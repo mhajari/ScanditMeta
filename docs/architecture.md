@@ -20,7 +20,11 @@
 | `MicrophoneFrameSource` | Runtime/Audio | Single owner of the microphone, fans frames out |
 | `SessionRecorder` | Runtime/Audio | Keeps frames while recording, saves WAV + JSON |
 | `IVoiceInput`, `VoiceInputRegistry` | Runtime/Voice | Pluggable voice engines |
-| `PicovoiceVoiceInput` | Integrations/Picovoice | Porcupine wake word + Rhino commands, offline |
+| `SpeechSegmenter` | Core/Audio | Voice activity detection: cuts the microphone stream into utterances |
+| `UtteranceInterpreter` | Core/Voice | Transcript → wake word / command / ignored, for every speech-to-text engine |
+| `WhisperVoiceInput` | Integrations/Whisper | Default engine: Whisper `base.en` on the headset, no account |
+| `PicovoiceVoiceInput` | Integrations/Picovoice | Optional engine (`SCANDITMETA_PICOVOICE`): Porcupine wake word + Rhino commands |
+| `WhisperModel` | Editor | Downloads the Whisper model; stops Android builds without it |
 | `SimulatedVoiceInput` + Voice Simulator window | Runtime/Voice, Editor | Type phrases instead of speaking (editor only) |
 | `AndroidTextToSpeech`, `CuePlayer`, `StatusPanel` | Runtime/Feedback | Speech, tones, head-following text |
 | `IBarcodeScanner` | Runtime/Scanning | What the session needs from a scanner: start, stop, one event per code |
@@ -30,6 +34,8 @@
 | `NoBarcodeScanner` | Runtime/Scanning | Editor stand-in; the Voice Simulator window fakes scans through it |
 | `ScanditAndroidBuild` | Editor | Adds the Scandit SDK (Maven) and camera permissions to the generated Android project |
 | `SessionEffects` | Runtime/App | Carries out what `VoiceSession` decides |
+
+Voice engines live in `Integrations/` and register themselves with `VoiceInputRegistry` before the first scene loads, so the Runtime never references them. `WhisperVoiceInput` has its own assembly (`ScanditMeta.Whisper`, referencing the `whisper.unity` package) and is registered unless `SCANDITMETA_PICOVOICE` is set.
 
 Why `PicovoiceVoiceInput` is outside the Runtime assembly: the Picovoice Unity package has no assembly definition, so code that uses it must compile in `Assembly-CSharp`. It registers itself with `VoiceInputRegistry` before the first scene loads, and the Runtime never references it directly.
 

@@ -14,7 +14,10 @@ namespace ScanditMeta.Voice
         /// <summary>True once the engine is loaded and listening.</summary>
         bool IsListening { get; }
 
-        /// <summary>Plain-language status for the panel and log, such as a missing key.</summary>
+        /// <summary>
+        /// Plain-language status for the panel and log, such as a missing key. Starts with "Loading" while a
+        /// model is still loading, so the app waits for it before announcing whether voice works.
+        /// </summary>
         string Status { get; }
 
         event Action WakeWordDetected;

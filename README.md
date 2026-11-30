@@ -27,11 +27,13 @@ ScanditMeta/                      Unity 6000.4 project, set up for Quest 3 (open
     Scripts/Core/                 Plain C#, no UnityEngine: logic that CI tests
     Scripts/Runtime/              Unity code: bootstrap, microphone, voice, recorder, scanner, feedback
     Plugins/Android/              Scandit bridge (Java): MatrixScan on the passthrough camera
-    Integrations/Picovoice/       Wake word + command engine adapter (needs the Picovoice package)
+    Integrations/Whisper/         Default voice engine: on-device Whisper (no account)
+    Integrations/Picovoice/       Optional voice engine (needs the Picovoice package and a define)
     Editor/                       Voice Simulator window, Android build step that adds the Scandit SDK
     Resources/ScanditMetaSecrets/ Your keys (git-ignored), see README inside
     Tests/EditMode/               NUnit tests (run in Unity and in CI)
-  Assets/StreamingAssets/Picovoice/  Your trained "Hey Scandit" + command models
+  Assets/StreamingAssets/Whisper/    Whisper speech model (downloaded from Unity, git-ignored)
+  Assets/StreamingAssets/Picovoice/  Optional: your trained Picovoice models
 tests/ScanditMeta.Core.Tests/     .NET project that runs the Core tests in CI
 voice/scandit-commands.yml        Rhino context: the command phrases
 docs/                             Setup, architecture, git workflow
@@ -39,7 +41,7 @@ docs/                             Setup, architecture, git workflow
 
 ## Getting started
 1. Follow **[docs/setup-quest3.md](docs/setup-quest3.md)**: Unity 6000.4, Quest developer mode, Scandit license key, camera and microphone access.
-2. Follow **[docs/voice-commands.md](docs/voice-commands.md)**: Picovoice key, train "Hey Scandit" and the commands.
+2. In Unity: **ScanditMeta > Download Whisper Model** (once, ~148 MB). Details in [docs/voice-commands.md](docs/voice-commands.md).
 3. Open `ScanditMeta/` in Unity Hub, build and run on the Quest 3, say "Hey Scandit" and look at some barcodes.
 
 Run the logic tests without Unity:
@@ -54,4 +56,4 @@ dotnet test tests/ScanditMeta.Core.Tests
 - [Git workflow](docs/git-workflow.md)
 
 ## Keys
-Never commit keys. They go in `ScanditMeta/Assets/ScanditMeta/Resources/ScanditMetaSecrets/` (git-ignored): `scandit-license.txt` and `picovoice-access-key.txt`.
+Never commit keys. They go in `ScanditMeta/Assets/ScanditMeta/Resources/ScanditMetaSecrets/` (git-ignored): `scandit-license.txt`, and `picovoice-access-key.txt` if you use the optional Picovoice engine. Voice with Whisper needs no key.
